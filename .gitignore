@@ -1,0 +1,28 @@
+# Local personal data, source packages, sessions and runtime output
+.local/
+private/
+credentials/
+.auth/
+.env
+.env.*
+!.env.example
+*storage-state*.json
+*storageState*.json
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+
+# Tooling and generated files
+.DS_Store
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.log
+dist/
+build/
+coverage/
