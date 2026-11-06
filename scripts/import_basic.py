@@ -9,12 +9,19 @@ import shutil
 import stat
 import sys
 import tempfile
+import unicodedata
 from datetime import datetime, timezone
 
 
 FIELDS = ["source_id", "material_id", "source_path", "local_path", "sha256",
           "collected_at", "kind", "derived_from"]
 INPUT = ["source_id", "source_path", "kind", "derived_from"]
+
+
+def _filename(name):
+    return (name.strip() not in {"", ".", ".."} and "/" not in name and "\\" not in name and
+            not name.startswith(".import-") and
+            not any(unicodedata.category(char) in {"Cc", "Cf"} for char in name))
 
 
 def _regular(path, private=False):
@@ -24,12 +31,13 @@ def _regular(path, private=False):
 
 
 def _record(entry):
-    if (not isinstance(entry, dict) or set(entry) != set(INPUT) or
+    if (not isinstance(entry, dict) or set(entry) not in (set(INPUT), set(INPUT) | {"filename"}) or
             not all(isinstance(value, str) for value in entry.values()) or
             not re.fullmatch(r"B\d{3,}", entry["source_id"], flags=re.ASCII) or
             not Path(entry["source_path"]).is_absolute() or
             entry["kind"] not in {"original", "derived", "narrative", "user_statement"} or
-            (entry["derived_from"] and not re.fullmatch(r"B\d{3,}", entry["derived_from"], flags=re.ASCII))):
+            (entry["derived_from"] and not re.fullmatch(r"B\d{3,}", entry["derived_from"], flags=re.ASCII)) or
+            ("filename" in entry and not _filename(entry["filename"]))):
         raise ValueError("Invalid plan record")
 
 
@@ -38,6 +46,8 @@ def _context(plan, root, create=False):
         raise ValueError("Plan must be an array")
     for entry in plan:
         _record(entry)
+        if not _filename(entry.get("filename", Path(entry["source_path"]).name)):
+            raise ValueError("Unsafe original filename")
         _regular(Path(entry["source_path"]))
     root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
     local = root / ".local"
@@ -70,7 +80,8 @@ def _read_manifest(local):
         stamp = datetime.fromisoformat(row["collected_at"])
         identity = tuple(row[key] for key in INPUT) + (digest,)
         if (not re.fullmatch(r"[0-9a-f]{64}", digest) or row["material_id"] != digest or
-                not re.fullmatch(r"originals/basic/" + digest + r"(?:\.[a-z0-9]{1,10})?", row["local_path"]) or
+                not row["local_path"].startswith("originals/basic/") or
+                not _filename(row["local_path"][len("originals/basic/"):]) or
                 stamp.tzinfo is None or identity in identities or
                 materials.get(digest, row["local_path"]) != row["local_path"]):
             raise ValueError("Invalid manifest identity or path")
@@ -95,7 +106,7 @@ def _write_manifest(path, rows):
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="",
-                                         dir=path.parent, delete=False) as stream:
+                                         prefix=".import-", dir=path.parent, delete=False) as stream:
             temporary = Path(stream.name)
             writer = csv.DictWriter(stream, fieldnames=FIELDS)
             writer.writeheader()
@@ -120,19 +131,33 @@ def import_basic(plan, root=None):
         digest = _hash(source)
         target = materials.get(digest)
         if target is None:
-            suffix = source.suffix.lower()
-            suffix = suffix if re.fullmatch(r"\.[a-z0-9]{1,10}", suffix) else ""
-            target = next(directory.glob(digest + "*"), directory / (digest + suffix))
+            for candidate in directory.iterdir():
+                if candidate in materials.values() or candidate.name.startswith(".import-"):
+                    continue
+                _regular(candidate, private=True)
+                if not _filename(candidate.name):
+                    raise ValueError("Unsafe original filename")
+                if _hash(candidate) == digest:
+                    target = candidate
+                    break
+        if target is None:
+            name = Path(entry.get("filename", source.name))
+            target = directory / name
+            number = 2
+            while target.exists() or target.is_symlink():
+                _regular(target, private=True)
+                target = directory / f"{name.stem}_{number}{name.suffix}"
+                number += 1
         if target.exists() or target.is_symlink():
             _regular(target, private=True)
-            if not re.fullmatch(digest + r"(?:\.[a-z0-9]{1,10})?", target.name) or _hash(target) != digest:
+            if _hash(target) != digest:
                 raise ValueError("Existing copy is damaged")
             if not source.samefile(target):
                 target.chmod(0o600)
         if not target.exists():
             temporary = None
             try:
-                with tempfile.NamedTemporaryFile(dir=directory, delete=False) as stream:
+                with tempfile.NamedTemporaryFile(prefix=".import-", dir=directory, delete=False) as stream:
                     temporary = Path(stream.name)
                     with source.open("rb") as original:
                         shutil.copyfileobj(original, stream)
@@ -149,9 +174,9 @@ def import_basic(plan, root=None):
         if _hash(source) != digest:
             raise ValueError("Source changed during import")
         materials[digest] = target
-        if not any(all(row[key] == value for key, value in entry.items()) and
+        if not any(all(row[key] == entry[key] for key in INPUT) and
                    row["sha256"] == digest for row in rows):
-            rows.append(dict(entry, material_id=digest, sha256=digest,
+            rows.append(dict({key: entry[key] for key in INPUT}, material_id=digest, sha256=digest,
                              local_path=target.relative_to(local).as_posix(),
                              collected_at=datetime.now(timezone.utc).isoformat()))
             added += 1
@@ -165,7 +190,7 @@ def verify(plan, root=None):
     rows = _read_manifest(local)
     for entry in plan:
         digest = _hash(Path(entry["source_path"]))
-        if not any(all(row[key] == value for key, value in entry.items()) and
+        if not any(all(row[key] == entry[key] for key in INPUT) and
                    row["sha256"] == digest and _hash(local / row["local_path"]) == digest
                    for row in rows):
             raise ValueError("Selected source is not verified")

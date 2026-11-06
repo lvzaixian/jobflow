@@ -171,6 +171,87 @@ class ImportBasicTests(unittest.TestCase):
         self.assertEqual(json.loads(failed.stderr), {"failed": 1})
         self.assertEqual(failed.stdout, "")
 
+    def test_readable_chinese_name_and_updated_manifest_remain_idempotent(self):
+        self.plan[0]["filename"] = "本科成绩单.pdf"
+        basic.import_basic(self.plan, self.root)
+        rows = self.rows()
+        self.assertEqual(rows[0]["local_path"], "originals/basic/本科成绩单.pdf")
+        local = self.root / ".local"
+        renamed = "originals/basic/本科成绩单_正式版.pdf"
+        (local / rows[0]["local_path"]).rename(local / renamed)
+        rows[0]["local_path"] = renamed
+        with (local / "originals/manifest.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=basic.FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+        self.plan[0]["filename"] = "本科成绩单_正式版.pdf"
+        self.assertEqual(basic.import_basic(self.plan, self.root), {"copied": 0, "added": 0})
+        self.assertEqual(basic.verify(self.plan, self.root), {"verified": 1})
+        self.assertEqual(self.rows()[0]["local_path"], renamed)
+
+    def test_default_name_and_same_name_versions_use_readable_numbers(self):
+        self.source = self.source.rename(self.base / "学位证明.pdf")
+        self.plan = [self.record("B001", self.source)]
+        other = self.base / "another"
+        other.mkdir()
+        same_name = other / self.source.name
+        same_name.write_bytes(b"different version")
+        basic.import_basic(self.plan + [self.record("B002", same_name)], self.root)
+        self.source.write_bytes(b"new source version")
+        basic.import_basic(self.plan, self.root)
+        self.assertEqual([row["local_path"] for row in self.rows()],
+                         ["originals/basic/学位证明.pdf", "originals/basic/学位证明_2.pdf",
+                          "originals/basic/学位证明_3.pdf"])
+        self.assertEqual(basic.verify(self.plan, self.root), {"verified": 1})
+
+    def test_unsafe_filenames_in_plan_or_manifest_are_rejected(self):
+        invalid = ["", " ", ".", "..", "../outside.pdf", "nested/file.pdf",
+                   "nested\\file.pdf", "line\nbreak.pdf", "hidden\x85.pdf", ".import-stale"]
+        for name in invalid:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                basic.import_basic([dict(self.plan[0], filename=name)], self.root)
+        self.assertFalse((self.root / ".local").exists())
+        basic.import_basic(self.plan, self.root)
+        rows = self.rows()
+        manifest = self.root / ".local/originals/manifest.csv"
+        for name in invalid:
+            rows[0]["local_path"] = "originals/basic/" + name
+            with manifest.open("w", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=basic.FIELDS)
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                basic.import_basic(self.plan, self.root)
+
+    def test_safe_override_can_name_a_legacy_source_with_backslash(self):
+        self.source = self.source.rename(self.base / "legacy\\certificate.pdf")
+        self.plan = [dict(self.record("B001", self.source), filename="本科证明.pdf")]
+        basic.import_basic(self.plan, self.root)
+        self.assertEqual(basic.verify(self.plan, self.root), {"verified": 1})
+        self.assertEqual(basic.import_basic(self.plan, self.root), {"copied": 0, "added": 0})
+
+    def test_legacy_hash_names_stay_and_hidden_temporary_copies_are_ignored(self):
+        basic.import_basic(self.plan, self.root)
+        rows = self.rows()
+        local = self.root / ".local"
+        legacy = "originals/basic/" + rows[0]["sha256"] + ".txt"
+        (local / rows[0]["local_path"]).rename(local / legacy)
+        rows[0]["local_path"] = legacy
+        with (local / "originals/manifest.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=basic.FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+        self.assertEqual(basic.import_basic([dict(self.plan[0], filename="正常名称.txt")], self.root),
+                         {"copied": 0, "added": 0})
+        self.assertEqual(self.rows()[0]["local_path"], legacy)
+        other_root = self.base / "second-project"
+        other_root.mkdir()
+        basic.import_basic([], other_root)
+        directory = other_root / ".local/originals/basic"
+        (directory / ".import-stale").write_bytes(self.source.read_bytes())
+        self.assertEqual(basic.import_basic(self.plan, other_root), {"copied": 1, "added": 1})
+        self.assertTrue((directory / self.source.name).exists())
+
 
 if __name__ == "__main__":
     unittest.main()
