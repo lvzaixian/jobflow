@@ -6,6 +6,8 @@
 
 当前按 MATT 逐块讨论真实简历内容，进度与待决问题见本地 `resume/brief.md`。制作简历从 `resume/README.md` 进入，正文、照片、PDF、模板、脚本与测试统一在 `resume/`；查教育事实和原件从 `.local/README.md` 进入。通用脚本在 `resume/scripts/`，全部测试在 `resume/tests/`。机会自动采集暂缓，历史方案见 `docs/archive/opportunity-discovery.md`。
 
+每次简历更新都按 `resume/README.md` 完成右侧图片预览同步，再交付结果。
+
 教育与基本信息已完成首批整理。产品、商业、开源、论文与复盘资料保留原地，从 `.local/sources.md` 按当前讨论块定向读取；不先批量迁入资料或建立完整经历副本。复盘中的原始叙述与 AI 提炼分开，具体成果回项目记录核对。
 
 活跃项目保持原工作目录。完整历史迁移、归档恢复验证与旧库清理单列后续步骤，不阻塞基础档案初始化。只复制选定的基础原件，不整体搬迁或删除旧目录；资料任务从 `.local/README.md` 按需进入。
