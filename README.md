@@ -2,6 +2,8 @@
 
 长期使用的个人资料与求职工作区。基础档案初始化已完成，LaTeX 最小工作流已获确认并跑通。
 
+当前按 MATT 逐块讨论真实简历内容，进度在本地 `resume/brief.md`；项目与复盘资料通过原地入口按需查阅。
+
 GitHub 私有仓库：[lvzaixian/internship-hub](https://github.com/lvzaixian/internship-hub)。
 
 ## 模块范围
