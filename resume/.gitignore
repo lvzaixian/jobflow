@@ -1,0 +1,9 @@
+# Keep personal drafts, photos and generated files private by default.
+/*
+!/.gitignore
+!/Makefile
+!/README.md
+!/template.tex
+!/example.tex
+!/scripts/
+!/tests/

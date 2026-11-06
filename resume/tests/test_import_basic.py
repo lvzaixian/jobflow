@@ -154,19 +154,21 @@ class ImportBasicTests(unittest.TestCase):
         self.assertFalse((self.root / ".local/originals/manifest.csv").exists())
 
     def test_cli_uses_script_root_and_only_outputs_counts(self):
-        script = self.root / "scripts/import_basic.py"
-        script.parent.mkdir()
+        script = self.root / "resume/scripts/import_basic.py"
+        script.parent.mkdir(parents=True)
         script.write_bytes(MODULE.read_bytes())
         plan_file = self.base / "plan.json"
         plan_file.write_text(json.dumps(self.plan))
         result = subprocess.run([sys.executable, str(script), str(plan_file)],
-                                capture_output=True, text=True)
+                                cwd=self.base, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), {"copied": 1, "added": 1, "verified": 1})
         self.assertEqual(result.stderr, "")
+        self.assertTrue((self.root / ".local/originals/manifest.csv").is_file())
+        self.assertFalse((self.root / "resume/.local").exists())
         self.source.unlink()
         failed = subprocess.run([sys.executable, str(script), str(plan_file)],
-                                capture_output=True, text=True)
+                                cwd=self.base, capture_output=True, text=True)
         self.assertNotEqual(failed.returncode, 0)
         self.assertEqual(json.loads(failed.stderr), {"failed": 1})
         self.assertEqual(failed.stdout, "")

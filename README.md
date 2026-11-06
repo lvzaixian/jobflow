@@ -1,6 +1,6 @@
 # 个人实习求职系统
 
-长期使用的个人资料与求职工作区。基础档案与资料入口已初始化，其他功能按各自 Spec 推进。
+长期使用的个人资料与求职工作区。基础档案初始化已完成，LaTeX 最小工作流已获确认并跑通。
 
 GitHub 私有仓库：[lvzaixian/internship-hub](https://github.com/lvzaixian/internship-hub)。
 
@@ -10,7 +10,7 @@ GitHub 私有仓库：[lvzaixian/internship-hub](https://github.com/lvzaixian/in
 | --- | --- | --- |
 | 个人信息与经历库 | 集中保存个人资料，维护事实、经历与证据，支持长期对外展示与申请 | 首批基础档案与资料入口已初始化 |
 | 实习机会发现与更新 | 后续按需要发现岗位、整合来源并维护变化 | 暂缓，保留历史讨论 |
-| 材料制作与投递 | 根据目标 JD 和个人事实制作针对性材料 | 下一步优先材料制作；自动投递暂不纳入 |
+| 材料制作与投递 | 根据目标 JD 和个人事实制作针对性材料 | LaTeX 示例编译已跑通；针对岗位制作及自动投递暂不纳入 |
 
 模块先在同一项目内组织。围绕个人事实、经历、证据和目标 JD 衔接，不提前拆成多个服务或建设通用 Agent 平台。
 
@@ -30,22 +30,42 @@ flowchart LR
 
 首批只整理教育与基本信息。产品、商业、开源及论文科研经历先建立 Agent 可检索的来源入口与待办，后续各自通过具体 Spec 梳理。
 
+## 生成简历 PDF
+
+在项目根目录运行：
+
+```sh
+make -C resume
+```
+
+简历正文、照片、PDF、模板、脚本和测试统一在 [resume 模块](resume/README.md)。修改 `resume/content.tex` 后运行上述命令，PDF 固定为 `resume/resume.pdf`；验证入口为 `make -C resume test`。
+
+## 架构与查找入口
+
+| 要找什么 | 从哪里进入 |
+| --- | --- |
+| 简历正文、照片与生成的 PDF | [resume/README.md](resume/README.md)；日常编辑 `resume/content.tex`，查看 `resume/resume.pdf` |
+| 模板、编译和资料导入工具 | `resume/template.tex`、`resume/Makefile`、`resume/scripts/` |
+| 全部自动化测试 | `resume/tests/`，执行 `make -C resume test` |
+| 个人基础档案、原始证明及经历来源 | `.local/README.md`；继续按来源核查事实后选入简历 |
+| 当前需求、范围与协作规则 | 下列工作文件 |
+
+`resume/.gitignore` 默认排除个人文件和生成物，只允许通用模板、说明、脚本与测试同步；`.local/` 继续整体忽略。Git 同步不包含这些个人资料，也不构成它们的备份。
+
 ## 工作文件
 
-- [第一阶段 Spec 与实施计划](docs/spec.md)：范围、文件职责、整理规则与验收；基础档案部分已实施。
+- [Spec 与实施计划](docs/spec.md)：已确认的 LaTeX 最小工作流与基础档案整理方案。
 - [需求决定记录](docs/discovery.md)：已确认的要求、变更与后续范围。
 - [业务术语](GLOSSARY.md)：统一资料、经历和材料的概念。
 - [协作约定](AGENTS.md)：阶段与数据安全规则。
 - [暂停的机会发现方案](docs/archive/opportunity-discovery.md)：保留探索结果，按需恢复。
 - `.local/discovery/source-inventory.md`：本机私有盘点与来源位置，不进入 Git。
-- `.local/`：个人资料、证据、底稿与后续成品，整体不进入 Git；忽略规则不提供备份。
-
-本阶段完成基础档案与选定原件初始化，未生成针对岗位的投递材料。
+- `.local/`：个人基础档案、原件和来源底稿，整体不进入 Git；简历制作内容与成品集中在 `resume/`。
 
 ## 基础档案与资料入口
 
 首批教育与基本信息已整理；个人资料从 `.local/README.md` 进入，基础档案、原件清单与其他项目待办均在本地私有区。完整历史迁移、备份及旧库清理仍未执行。
 
-选定材料通过 `python3 scripts/import_basic.py .local/discovery/basic-materials.json` 复制并核验；同字节去重、不同版本保留，重复运行不会覆盖档案。工具按单进程使用，不同时启动多个导入。
+选定材料通过 `python3 resume/scripts/import_basic.py .local/discovery/basic-materials.json` 复制并核验；同字节去重、不同版本保留，重复运行不会覆盖档案。工具按单进程使用，不同时启动多个导入。
 
-验证命令：`python3 -m unittest discover -s tests -v`。实际来源、完整性和独立抽核结果记录在 `.local/discovery/acceptance.json`，不进入 Git。
+验证命令：`make -C resume test`。实际来源、完整性和独立抽核结果记录在 `.local/discovery/acceptance.json`，不进入 Git。

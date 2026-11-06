@@ -49,7 +49,7 @@ def _context(plan, root, create=False):
         if not _filename(entry.get("filename", Path(entry["source_path"]).name)):
             raise ValueError("Unsafe original filename")
         _regular(Path(entry["source_path"]))
-    root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
+    root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     local = root / ".local"
     for folder in [root, local, local / "originals", local / "originals/basic"]:
         if create and not folder.exists() and not folder.is_symlink():
