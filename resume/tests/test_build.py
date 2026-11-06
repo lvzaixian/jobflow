@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 class ResumeBuildTest(unittest.TestCase):
-    def test_build_preserves_content_and_last_successful_pdf(self):
+    def test_build_preserves_content_and_last_successful_outputs(self):
         source = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory(prefix="简历 test ") as temporary:
             root = Path(temporary)
@@ -28,9 +28,15 @@ class ResumeBuildTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             content = module / "content.tex"
             pdf = module / "resume.pdf"
+            png = module / "resume.png"
             self.assertTrue(content.is_file(), "Resume content must stay inside the module")
             self.assertEqual(content.read_bytes(), (module / "example.tex").read_bytes())
             self.assertTrue(pdf.read_bytes().startswith(b"%PDF-"))
+            png_bytes = png.read_bytes()
+            self.assertTrue(png_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertEqual(png_bytes[12:16], b"IHDR")
+            self.assertGreater(int.from_bytes(png_bytes[16:20], "big"), 2400)
+            self.assertGreater(int.from_bytes(png_bytes[20:24], "big"), 3400)
             info = subprocess.check_output(["pdfinfo", str(pdf)], text=True)
             self.assertRegex(info, r"Pages:\s+1\b")
             original_text = subprocess.check_output(["pdftotext", str(pdf), "-"], text=True)
@@ -42,12 +48,25 @@ class ResumeBuildTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(content.read_bytes(), edited)
             successful_pdf = pdf.read_bytes()
+            successful_png = png.read_bytes()
 
             invalid = edited + b"\n\\UndefinedResumeTestCommand\n"
             content.write_bytes(invalid)
             self.assertNotEqual(build().returncode, 0)
             self.assertEqual(content.read_bytes(), invalid)
             self.assertEqual(pdf.read_bytes(), successful_pdf)
+            self.assertEqual(png.read_bytes(), successful_png)
+
+            two_pages = edited + b"\n\\newpage\nSecond page.\n"
+            content.write_bytes(two_pages)
+            self.assertNotEqual(build().returncode, 0)
+            self.assertRegex(
+                subprocess.check_output(["pdfinfo", str(module / ".build/resume.pdf")], text=True),
+                r"Pages:\s+2\b",
+            )
+            self.assertEqual(content.read_bytes(), two_pages)
+            self.assertEqual(pdf.read_bytes(), successful_pdf)
+            self.assertEqual(png.read_bytes(), successful_png)
 
             content.write_bytes(edited)
             result = build()

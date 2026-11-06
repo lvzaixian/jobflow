@@ -1,6 +1,6 @@
 # 简历制作
 
-个人简历内容、照片、PDF、模板、脚本和测试统一在本目录。`content.tex` 是日常编辑入口，`resume.pdf` 是当前成品；这里的个人文件与生成物由 `.gitignore` 排除。
+个人简历内容、照片、图片版、PDF、模板、脚本和测试统一在本目录。`content.tex` 是日常编辑入口；`resume.png` 用于日常预览和向HR发送，`resume.pdf` 用于正式投递。这里的个人文件与生成物由 `.gitignore` 排除。
 
 在项目根目录运行：
 
@@ -9,7 +9,7 @@ make -C resume
 make -C resume test
 ```
 
-第一条命令生成 PDF，第二条运行全部测试，使用临时样本验证，不改动现有简历或基础档案。也可以进入本目录执行 `make` 或 `make test`。
+第一条命令同步生成图片和 PDF，第二条运行全部测试，使用临时样本验证，不改动现有简历或基础档案。也可以进入本目录执行 `make` 或 `make test`。
 
 ## 内容与输出
 
@@ -19,7 +19,8 @@ make -C resume test
 | --- | --- | --- |
 | `content.tex` | 当前简历正文 | 忽略 |
 | `photo.jpg` 或其他照片文件 | 简历使用的照片 | 忽略 |
-| `resume.pdf` | 当前 PDF | 忽略 |
+| `resume.png` | 当前图片版，300dpi无损PNG，与PDF同版面 | 忽略 |
+| `resume.pdf` | 正式投递用 PDF | 忽略 |
 | `.build/` | 编译辅助文件 | 忽略 |
 | `template.tex`、`example.tex` | 黑白单栏布局与虚构示例 | 同步 |
 | `Makefile` | 编译及全部测试入口 | 同步 |
@@ -29,7 +30,7 @@ make -C resume test
 
 `.gitignore` 默认忽略本目录的其他新文件，避免额外的岗位底稿、照片或导出件进入 Git。通用脚本和测试放在对应目录；需要同步新的模板或配置时，明确加入白名单。
 
-编译失败会报错，保留上一份成功的 PDF。内容增加后需重新检查页数和版面。
+编译或图片导出失败会报错，保留上一份成功的图片和 PDF。当前限定单页，超过一页时停止导出，避免图片遗漏后续页；调整内容后重新构建。日常默认在右侧预览 `resume.png`，内容增加后需重新检查版面。
 
 照片由内容文件传入，真实照片可使用 `\includegraphics[height=23mm,keepaspectratio]{photo.jpg}`；内容中的文件路径以本目录为准。页眉采用左侧姓名与紧凑联系信息、右侧等比例照片并顶端对齐的布局。
 
@@ -49,6 +50,6 @@ python3 resume/scripts/import_basic.py .local/discovery/basic-materials.json
 
 ## 依赖与验收
 
-构建使用 `make`、XeLaTeX 和 latexmk，以及 TeX Live 中的 ctex、geometry、enumitem、graphicx、titlesec、Fandol 和 TeX Gyre 字体。测试另需 Python 3 和 Poppler 的 `pdfinfo`、`pdftotext`。本机均已具备，无需新增安装；运行时不依赖旧资料库。
+构建使用 `make`、XeLaTeX 和 latexmk，以及 TeX Live 中的 ctex、geometry、enumitem、graphicx、titlesec、Fandol 和 TeX Gyre 字体；图片导出使用 Poppler 的 `pdfinfo`、`pdftoppm`。测试另需 Python 3 和 `pdftotext`。本机均已具备，无需新增安装；运行时不依赖旧资料库。
 
 示例已验证为一页 A4，字体嵌入、中文可提取。目录迁移已逐文件核对哈希，迁移前后 PDF 的文本与渲染图一致。测试覆盖人工内容保留、失败保护、恢复、中文与空格路径、Git 隐私排除，以及原件导入的版本和中断处理。
