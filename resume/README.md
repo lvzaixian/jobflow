@@ -31,7 +31,7 @@ make -C resume test
 
 编译失败会报错，保留上一份成功的 PDF。内容增加后需重新检查页数和版面。
 
-照片位置由内容文件传入占位框，需要真实照片时可换为 `\includegraphics[width=20mm]{photo.jpg}`；内容中的文件路径以本目录为准。
+照片由内容文件传入，真实照片可使用 `\includegraphics[height=23mm,keepaspectratio]{photo.jpg}`；内容中的文件路径以本目录为准。页眉采用左侧姓名与紧凑联系信息、右侧等比例照片并顶端对齐的布局。
 
 ## 基础资料从哪里找
 
