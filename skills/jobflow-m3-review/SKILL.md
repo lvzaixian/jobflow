@@ -7,7 +7,7 @@ description: >-
 
 # JobFlow M3 按需复核
 
-在项目根目录执行命令。macOS/Linux 用 `.venv/bin/python`，Windows PowerShell 用 `.venv\Scripts\python.exe`。
+在项目根目录执行 JobFlow 命令。macOS/Linux 用 `.venv/bin/python -m jobflow`，Windows PowerShell 用 `.venv\Scripts\python.exe -m jobflow`（下文示例按平台替换前缀）。
 
 先运行 `.venv/bin/python -m jobflow web ensure`。仅在用户主动要求查硬伤时启动，默认由用户在工作台自审或一键通过。复用现有材料、简历编译和审阅操作。
 

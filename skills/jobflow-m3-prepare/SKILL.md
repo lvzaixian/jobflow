@@ -7,7 +7,7 @@ description: >-
 
 # JobFlow M3 定制材料
 
-在项目根目录执行命令。macOS/Linux 用 `.venv/bin/python`，Windows PowerShell 用 `.venv\Scripts\python.exe`。
+在项目根目录执行 JobFlow 命令。macOS/Linux 用 `.venv/bin/python -m jobflow`，Windows PowerShell 用 `.venv\Scripts\python.exe -m jobflow`（下文示例按平台替换前缀）。
 
 先运行 `.venv/bin/python -m jobflow web ensure`。用 `.venv/bin/python -m jobflow m3 list-queued --json` 定位想投岗位，点名重做才加 `--include-existing`。逐岗核对 JD、渠道、`.local/profile.md`、相关 `.local/m1/` 记录与 `resume/content.tex`。M2 开启 `auto_pipeline` 时可按上限接续。
 
@@ -33,7 +33,7 @@ description: >-
 
 按 JD 语言出稿。英文 JD 用英文简历和邮件，无照片时用满宽版式，意向写 `Target Role:`。中文 JD 用中文。
 
-已有定稿 PDF 优先走 `m3 attach-resume <oid> --pdf <file.pdf>`，无需 TeX 或 Poppler。若当前 CLI 未提供此命令，由本地集成调用 `import_resume_pdf`。LaTeX 方案基于 `resume/template.tex` 保留 `\ResumeHeader`、`\ResumePhoto`（有证件照时）、`\ResumeIntent`、`\ResumeEntry`、`\ResumeProjectGap`。将 TeX 写到受保护的临时文件后编译。
+已有定稿 PDF 优先走 `m3 attach-resume <oid> --pdf <file.pdf>`，无需 TeX 或 Poppler。LaTeX 方案基于 `resume/template.tex` 保留 `\ResumeHeader`、`\ResumePhoto`（有证件照时）、`\ResumeIntent`、`\ResumeEntry`、`\ResumeProjectGap`。将 TeX 写到受保护的临时文件后编译。
 
 ```text
 .venv/bin/python -m jobflow m3 build-resume <oid> --tex <file.tex> --asset resume/证件照.jpg --replace-latest

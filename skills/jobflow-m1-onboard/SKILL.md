@@ -7,7 +7,7 @@ description: >-
 
 # JobFlow M1 个人资料建档
 
-在项目根目录执行命令。macOS/Linux 用 `.venv/bin/python`，Windows PowerShell 用 `.venv\Scripts\python.exe`。
+在项目根目录执行 JobFlow 命令。macOS/Linux 用 `.venv/bin/python -m jobflow`，Windows PowerShell 用 `.venv\Scripts\python.exe -m jobflow`（下文示例按平台替换前缀）。
 
 先运行 `.venv/bin/python -m jobflow web ensure`，完成后在工作台「个人资料」核对。四条入口均可单独使用，按用户已有的材料起步，适用于理工、人文、商科和设计学生。
 

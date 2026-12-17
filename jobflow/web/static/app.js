@@ -1138,7 +1138,7 @@ const deliverTemplate = {
 const copiedMessage = "已复制参考说法，可直接发给助手或改成你自己的话";
 const drawerNote = "以下只是参考例子，直接用你自己的话跟助手聊同样有效（支持 WorkBuddy、Antigravity、Claude Code、Codex 或 Cursor）。";
 const skillsNote = "✨ 项目已内置 6 项求职技能，可在 WorkBuddy、Antigravity、Claude Code、Codex 或 Cursor 里直接用自然语言调用。";
-const optionalExamples = "💬 不知道怎么开口？看看参考说法（可选）";
+const optionalExamples = "参考说法（可选）";
 
 function promptCard({title, prompt, hint}) {
   const preview = el("pre", "prompt-preview prompt-code", el("code", "", prompt));
@@ -2565,7 +2565,7 @@ byId("flow-toggle").addEventListener("click", () => {
 const tourSteps = [
   {view: "jobs", selectors: ["#flow-diagram", "#flow-compact"], compact: ["#flow-compact", "#flow-diagram"],
     pos: "below-header-center", title: "工作台看与审，AI 助手负责执行",
-    body: "工作台用来看岗位、审材料和查记录。执行操作需要能读写本机项目文件和运行命令的助手。在 WorkBuddy、Antigravity、Claude Code、Codex 或 Cursor 里用自然语言就能请助手整理资料、找岗、准备材料和协助投递。"},
+    body: "在工作台看岗位、审材料和查记录。用自然语言请本地 AI 助手整理资料、找岗、备料或协助投递。"},
   {view: "jobs", selectors: ["#auth-toggle"], pos: "below-topbar-right",
     title: "连接与授权，先体验也可以",
     body: "需要用邮箱或招聘平台时再连接。邮箱授权和平台登录态都留在本机，平时可以复用。公司官网在处理具体投递时按需打开。"},
@@ -2574,7 +2574,7 @@ const tourSteps = [
     body: "一份旧简历、指定本机目录建索引，或直接口述经历，都能开始。助手在工作台保存摘要和索引，原文件留在原处，准备简历和填网申时会引用这些资料。"},
   {view: "profile", selectors: ["#profile-companion"], pos: "bottom-left",
     title: "懂得工作原理，就可以直接聊",
-    body: "右侧协作栏解释助手如何使用你的资料。遇到不知道怎么开口的情况，可以展开参考说法，也可以直接告诉助手手头有什么、想完成什么。"},
+    body: "告诉助手你手头有什么、想完成什么。右侧协作栏里可以展开「参考说法（可选）」。"},
   {view: "intent", selectors: ["#intent-content", "#intent-title"], pos: "bottom-right",
     title: "求职意向可以从探索开始",
     body: "方向模糊时，先和助手聊兴趣、经历与现实约束，看看有哪些岗位值得尝试。目标更清楚后，可以只微调城市、方向或到岗等条件。"},

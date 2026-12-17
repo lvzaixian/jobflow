@@ -46,10 +46,13 @@ def test_public_markdown_relative_links_resolve():
 
 def test_readme_explains_local_host_and_windows_startup():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "网页版 ChatGPT、Kimi" in readme
-    assert "无法直接读取本机文件或执行 JobFlow 命令" in readme
-    assert "py -3 bootstrap.py --demo" in readme
-    assert r".venv\Scripts\python.exe -m jobflow" in readme
+    for text in ("docs/assets/hero-banner.png", "lvzaixian/jobflow",
+                 "python3 bootstrap.py --demo", "py -3 bootstrap.py --demo",
+                 r".venv\Scripts\python.exe -m jobflow"):
+        assert text in readme
+    for text in ("开始前只需确认 1 件事", "网页版 ChatGPT", "无法直接读取本机文件或执行 JobFlow 命令",
+                 "中文图形界面", "internship-hub"):
+        assert text not in readme
 
 
 def test_schedule_covers_local_hosts_and_time_zone():

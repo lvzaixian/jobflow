@@ -7,7 +7,7 @@ description: >-
 
 # JobFlow M4 投递与对账
 
-在项目根目录执行命令。macOS/Linux 用 `.venv/bin/python`，Windows PowerShell 用 `.venv\Scripts\python.exe`。
+在项目根目录执行 JobFlow 命令。macOS/Linux 用 `.venv/bin/python -m jobflow`，Windows PowerShell 用 `.venv\Scripts\python.exe -m jobflow`（下文示例按平台替换前缀）。
 
 先运行 `.venv/bin/python -m jobflow web ensure`。连接状态和交接按 [运行指引](../../docs/run-local.md#连接与授权) 处理。「好了」只确认登录或授权完成。Offer 的接受或拒绝始终由本人决定并操作。
 

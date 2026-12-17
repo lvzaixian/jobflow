@@ -7,7 +7,7 @@ description: >-
 
 # JobFlow M0 求职意向
 
-在项目根目录执行命令。macOS/Linux 用 `.venv/bin/python`，Windows PowerShell 用 `.venv\Scripts\python.exe`。
+在项目根目录执行 JobFlow 命令。macOS/Linux 用 `.venv/bin/python -m jobflow`，Windows PowerShell 用 `.venv\Scripts\python.exe -m jobflow`（下文示例按平台替换前缀）。
 
 先运行 `.venv/bin/python -m jobflow web ensure`。检查 `.local/m0-intent.yaml`，按下面的优先级分流。
 
