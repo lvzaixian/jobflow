@@ -1,5 +1,6 @@
+% 正文 content.tex 中的百分比请写成 \%，避免裸百分号吞掉行尾文字。
 \documentclass[10pt,a4paper,fontset=fandol]{ctexart}
-\usepackage[left=11mm,right=10mm,top=7mm,bottom=9mm]{geometry}
+\usepackage[hmargin=13mm,top=7mm,bottom=11mm]{geometry}
 \usepackage{enumitem,graphicx,titlesec}
 \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,
   ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
@@ -9,26 +10,37 @@
 \setlength{\parskip}{0pt}
 \setlength{\topskip}{0pt}
 \setlist[itemize]{label=\textbullet,leftmargin=9pt,labelsep=4pt,
-  topsep=1.5pt,itemsep=0.7pt,parsep=0pt,partopsep=0pt}
-\titleformat{\section}{\heiti\bfseries\fontsize{11.5}{14}\selectfont}
+  topsep=1.5pt,itemsep=2.2pt,parsep=0pt,partopsep=0pt}
+\titleformat{\section}{\heiti\bfseries\fontsize{14}{17}\selectfont}
   {}{0pt}{}[\titlerule]
-\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titlespacing*{\section}{0pt}{8pt}{2.5pt}
 
-\newcommand{\ResumeHeader}[3]{%
-  \begin{minipage}[t]{\dimexpr\linewidth-26mm\relax}
-    \vspace{0pt}
-    {\heiti\bfseries\fontsize{16}{19}\selectfont #1\par}
-    \vspace{2pt}{\fontsize{8.5}{10.5}\selectfont #2\par}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{22mm}
-    \vspace{-2pt}\raggedleft #3
-  \end{minipage}\par\vspace{-6pt}
+\newcommand{\ResumePhoto}[1]{%
+  \includegraphics[width=25mm,height=35mm,keepaspectratio]{#1}%
 }
+\newcommand{\ResumeIntent}[3]{%
+  \\[3pt]{\heiti\bfseries 求职意向：#1}\enspace\textbar\enspace
+  #2\enspace\textbar\enspace #3%
+}
+\newcommand{\ResumeHeader}[3]{%
+  \begin{minipage}[t]{\dimexpr\linewidth-30mm\relax}
+    \vspace{3mm}
+    {\heiti\bfseries\fontsize{24}{28}\selectfont #1\par}
+    \vspace{7pt}
+    {\fontsize{11}{15.5}\selectfont #2\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{25mm}
+    \vspace{0pt}
+    \raggedleft #3\par
+  \end{minipage}\par
+}
+\newcommand{\ResumeProjectGap}{\par\addvspace{7.5pt}}
 \newcommand{\ResumeEntry}[3]{%
   \textbf{#1}\quad #2\hfill #3\par
 }
 
 \begin{document}
-\fontsize{9.5}{11.6}\selectfont
+\raggedright
+\fontsize{10.5}{14.0}\selectfont
 \input{content.tex}
 \end{document}

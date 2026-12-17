@@ -14,6 +14,8 @@ class ResumeBuildTest(unittest.TestCase):
             module.mkdir()
             for name in (".gitignore", "Makefile", "template.tex", "example.tex"):
                 shutil.copy2(source / name, module / name)
+            (module / "scripts").mkdir()
+            shutil.copy2(source / "scripts/run.py", module / "scripts/run.py")
             subprocess.run(["git", "init", "--quiet", str(root)], check=True, capture_output=True)
 
             def build():
@@ -83,7 +85,7 @@ class ResumeBuildTest(unittest.TestCase):
             tracked = subprocess.check_output(["git", "ls-files"], cwd=root, text=True)
             self.assertEqual(
                 set(tracked.splitlines()),
-                {"resume/" + name for name in (".gitignore", "Makefile", "template.tex", "example.tex")},
+                {"resume/" + name for name in (".gitignore", "Makefile", "template.tex", "example.tex", "scripts/run.py")},
             )
             for name in ("scripts/import_basic.py", "tests/test_build.py"):
                 self.assertEqual(
