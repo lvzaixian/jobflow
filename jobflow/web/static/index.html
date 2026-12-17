@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>JobFlow 求职工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/preview.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至主要内容</a>
+  <header class="flow-header">
+    <div class="header-inner">
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">J</span>
+          <strong>JobFlow</strong><small>求职助手</small>
+          <span id="demo" class="badge warm" hidden>演示</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="button top-btn" id="tour-toggle" aria-label="新手引导" title="新手引导"><span class="btn-emoji" aria-hidden="true">🧭</span><span class="tour-toggle-label">新手引导</span></button>
+          <button type="button" class="button top-btn auth-btn" id="auth-toggle" aria-label="连接与授权" title="连接与授权" aria-haspopup="dialog" aria-controls="auth-modal"><span class="btn-emoji" aria-hidden="true">🔌</span><span class="auth-label">连接与授权</span><span id="auth-progress" class="auth-count-pill">未连接</span><span class="alert-dot" id="auth-alert" hidden><span class="visually-hidden">有连接待处理</span></span></button>
+          <button type="button" class="button top-btn" id="flow-toggle" aria-controls="flow-diagram" aria-expanded="true">🗺️ 收起流程图</button>
+        </div>
+      </div>
+      <nav id="flow-steps" aria-label="求职流程">
+        <div class="flow-expansion"><div id="flow-diagram"></div></div>
+        <div class="compact-expansion"><div id="flow-compact"></div></div>
+      </nav>
+    </div>
+  </header>
+  <aside id="intent-warning" class="banner warm" hidden>
+    <span id="intent-warning-text" role="status"></span>
+    <button type="button" id="intent-warning-close" class="icon-button" aria-label="关闭求职意向提示">×</button>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section id="profile-view" aria-labelledby="profile-title" hidden>
+      <header class="context-bar"><h1 id="profile-title">🪪 个人资料</h1></header>
+      <div class="overview-layout">
+        <div id="profile-content" class="section-stack" aria-busy="true"></div>
+        <aside id="profile-companion" class="companion" aria-labelledby="profile-companion-title"></aside>
+      </div>
+    </section>
+    <section id="intent-view" aria-labelledby="intent-title" hidden>
+      <header class="context-bar"><h1 id="intent-title">🧭 求职意向</h1></header>
+      <div class="overview-layout">
+        <div id="intent-content" class="section-stack" aria-busy="true"></div>
+        <aside id="intent-companion" class="companion" aria-labelledby="intent-companion-title"></aside>
+      </div>
+    </section>
+    <section id="jobs-view" aria-labelledby="jobs-title">
+      <header class="context-bar jobs-bar">
+        <h1 id="jobs-title" class="visually-hidden">岗位</h1>
+        <div class="mode-switch" aria-label="岗位视图">
+          <button type="button" id="mode-discover" aria-pressed="true">发现岗位 <span id="discover-count" class="badge">0</span></button>
+          <button type="button" id="mode-shortlist" aria-pressed="false">查看想投 <span id="shortlist-count" class="badge">0</span></button>
+        </div>
+        <div class="schedule-anchor">
+          <button type="button" id="schedule-toggle" class="button" aria-controls="schedule-panel" aria-expanded="false">
+            <span id="last-update" class="update-pill is-stale">尚未更新</span><strong>更新与定时</strong><span id="schedule-alert" class="alert-dot" aria-label="求职意向有更新" hidden></span>
+          </button>
+          <section id="schedule-panel" aria-labelledby="schedule-title" hidden>
+            <header class="panel-header">
+              <h2 id="schedule-title">🔄 更新与定时</h2>
+              <button type="button" class="icon-button" id="schedule-close" aria-label="关闭更新与定时">×</button>
+            </header>
+            <p class="muted">助手按求职意向汇总各平台和公司官网的岗位。可请助手刷新一次，也可用当前助手的定时任务增量更新，已投岗位会留在投递记录。</p>
+            <div id="platform-health" class="pills" aria-label="平台更新状态"></div>
+            <p id="schedule-message" class="context-note" hidden>求职意向刚有更新，建议先让助手完整刷新一遍岗位。</p>
+            <div id="schedule-prompts" class="section-stack"></div>
+          </section>
+        </div>
+      </header>
+      <div class="jobs-split">
+        <section class="job-stream" aria-label="岗位列表">
+          <div class="filters">
+            <input type="search" id="query" aria-label="搜索岗位" placeholder="搜索公司、岗位名称或关键词">
+            <div id="platform-filters" class="pills" aria-label="来源平台"></div>
+            <div class="filter-selects">
+              <select id="channel" aria-label="投递方式">
+                <option value="">投递方式</option><option value="email">邮箱直投</option><option value="boss">BOSS沟通</option><option value="portal">官网网申</option>
+              </select>
+              <select id="city" aria-label="城市"><option value="">全部城市</option></select>
+              <select id="track" aria-label="求职赛道"><option value="">全部赛道</option></select>
+              <select id="sort" aria-label="排序">
+                <option value="rank">综合推荐</option><option value="newest">最新发布</option><option value="first_seen">最近发现</option>
+              </select>
+            </div>
+            <label class="archive-toggle"><input type="checkbox" id="show-filtered">查看已筛除岗位</label>
+            <label class="archive-toggle"><input type="checkbox" id="archived">查看已忽略/已过期</label>
+          </div>
+          <div id="filter-funnel" class="filter-funnel" hidden></div>
+          <div class="list-action-bar">
+            <span id="job-result" aria-live="polite">正在读取</span>
+            <button type="button" id="bulk-queue" class="button picked" disabled>全部标为想投</button>
+            <button type="button" id="prepare-copy" class="button primary" aria-controls="prepare-confirmation" aria-expanded="false" hidden disabled>让助手准备材料</button>
+          </div>
+          <div class="job-scroll">
+            <div id="prepare-confirmation" class="inline-prompt" hidden></div>
+            <aside id="auto-hint" class="banner mint" hidden>
+              <span>经常全选？可以请助手在找到合适的岗位后接着准备材料，你依然可以逐份审阅。</span>
+              <button type="button" class="button quiet" id="dismiss-hint">收起建议</button>
+            </aside>
+            <div id="job-list" class="job-list"><p class="empty">正在读取岗位…</p></div>
+          </div>
+        </section>
+        <section class="job-detail-pane" aria-label="岗位详情">
+          <button type="button" class="button back-to-list" id="back-to-list">← 返回列表</button>
+          <div id="detail-body"><p class="empty">岗位详情将在这里显示。</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="prepare-view" aria-labelledby="review-title" hidden>
+      <header class="context-bar"><h1 id="review-title">📝 材料与审阅</h1></header>
+      <div id="review-toolbar" class="card review-toolbar" hidden>
+        <div class="actions">
+          <div id="review-filters" class="pills" role="group" aria-label="审阅状态"></div>
+          <button type="button" id="review-assist" class="button ai-tint" aria-controls="review-assist-panel" aria-expanded="false">🤖 让助手复核细节</button>
+          <button type="button" id="review-bulk" class="button approve-outline" aria-controls="review-bulk-confirm" aria-expanded="false">✓ 一键全部通过</button>
+          <button type="button" id="dispatch-toggle" class="button deliver-cta">📤 前往投递页 →</button>
+        </div>
+        <div id="review-assist-panel" class="inline-prompt" hidden></div>
+        <div id="review-bulk-confirm" class="banner warm" hidden>
+          <span id="review-bulk-description"></span>
+          <button type="button" id="review-bulk-submit" class="button primary">确认通过</button>
+          <button type="button" id="review-bulk-cancel" class="button quiet">取消</button>
+        </div>
+        <div id="review-bulk-result" class="review-bulk-result" role="status" hidden></div>
+      </div>
+      <div id="prepare-empty" hidden></div>
+      <div class="workbench" id="workbench" hidden>
+        <aside id="review-rail" aria-label="待审阅和已确认的材料"></aside>
+        <div id="review-pane" class="card"></div>
+      </div>
+    </section>
+    <section id="deliver-view" aria-labelledby="ledger-title" hidden>
+      <header class="context-bar"><h1 id="ledger-title">🚀 投递与记录</h1></header>
+      <section id="deliver-ready" class="dispatch-ready" aria-label="待核对投递" hidden></section>
+      <div id="deliver-filters" class="card actions" hidden>
+        <div id="deliver-channels" class="pills" role="group" aria-label="投递渠道"></div>
+        <select id="deliver-stage" aria-label="筛选投递进展"><option value="">全部进展</option></select>
+        <input id="deliver-company" type="search" aria-label="搜索投递公司" placeholder="搜索公司">
+      </div>
+      <div id="ledger-list"></div>
+    </section>
+  </main>
+  <dialog id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+    <div class="auth-sheet">
+      <header class="panel-header">
+        <h2 id="auth-title">连接与授权</h2>
+        <button type="button" class="icon-button" id="auth-close" aria-label="关闭连接与授权" autofocus>×</button>
+      </header>
+      <p class="muted">所有登录与授权都在本机完成：前面由助手打开入口并填好基础信息，你只需完成扫码或粘贴授权码，凭据仅保存在本机受保护文件中，绝不进入聊天记录。</p>
+      <div class="actions">
+        <strong id="auth-ready-count">已就绪 0 / 4</strong>
+        <button type="button" id="auth-recheck" class="button">↻ 重新检测</button>
+      </div>
+      <p id="auth-probe-feedback" class="auth-feedback" role="status"></p>
+      <section id="auth-browser-install" class="auth-section" hidden>
+        <h3>尚未安装浏览器组件 ego-browser</h3>
+        <ol>
+          <li>打开 <a href="https://lite.ego.app/" target="_blank" rel="noopener noreferrer">Ego 浏览器官网</a>，下载适配版本，安装并完成首次启动。</li>
+          <li>重开终端，运行 <code>ego-browser --version</code> 和 <code>ego-browser skill</code>，然后回到这里重新检测。</li>
+        </ol>
+      </section>
+      <p id="auth-load-error" class="auth-feedback is-error" role="status" hidden></p>
+      <section class="auth-section" aria-labelledby="auth-mail-title">
+        <div class="heading-line">
+          <h3 id="auth-mail-title">📧 发件邮箱</h3>
+          <span id="auth-mail-status" class="badge" aria-live="polite">正在读取…</span>
+        </div>
+        <p id="auth-mail-status-detail" class="auth-feedback is-error" hidden></p>
+        <small id="auth-gmail" hidden>已检测到 Gmail 草稿工具。</small>
+        <div id="auth-mail-actions" class="actions" hidden>
+          <small id="auth-mail-address"></small>
+          <button type="button" class="button primary" id="auth-mail-verify" hidden>立即验证连接</button>
+          <button type="button" class="button quiet" id="auth-mail-edit" aria-controls="auth-mail-form" aria-expanded="false">修改配置</button>
+        </div>
+        <form id="auth-mail-form" autocomplete="off" hidden>
+          <div class="auth-fields">
+            <label>邮箱类型
+              <select id="auth-provider">
+                <option value="163">163 邮箱</option>
+                <option value="126">126 邮箱</option>
+                <option value="qq">QQ 邮箱</option>
+                <option value="gmail">Gmail（应用专用密码）</option>
+                <option value="custom">自定义 SMTP/IMAP</option>
+              </select>
+            </label>
+            <label>发件邮箱<input id="auth-address" type="email" required></label>
+            <label>发件人姓名<input id="auth-from-name" type="text"></label>
+            <label>客户端授权码
+              <input id="auth-code" type="password" autocomplete="off" aria-describedby="auth-code-hint" required>
+              <small id="auth-code-hint">粘贴 16 位授权码（非登录密码），仅存本机不进对话</small>
+            </label>
+          </div>
+          <div class="auth-fields" id="auth-custom" hidden>
+            <label>SMTP 服务器<input id="auth-smtp-host" type="text" disabled required></label>
+            <label>SMTP 端口<input id="auth-smtp-port" type="number" value="465" min="1" max="65535" disabled required></label>
+            <label>IMAP 服务器<input id="auth-imap-host" type="text" disabled required></label>
+            <label>IMAP 端口<input id="auth-imap-port" type="number" value="993" min="1" max="65535" disabled required></label>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" id="auth-open-guide">🌐 打开网页邮箱拿授权码</button>
+            <button type="submit" class="button primary" id="auth-save">测试连接并保存</button>
+          </div>
+        </form>
+        <small id="auth-demo-note" hidden>演示模式可查看引导，真实邮箱请在正式工作台连接。</small>
+        <div id="auth-guide" class="auth-guide" aria-live="polite" hidden></div>
+        <p id="auth-mail-feedback" class="auth-feedback" role="status"></p>
+      </section>
+      <section class="auth-section" aria-labelledby="auth-platform-title">
+        <h3 id="auth-platform-title">🌐 招聘平台</h3>
+        <ul id="auth-platforms" class="auth-platforms" aria-live="polite"></ul>
+        <div id="auth-assistant" hidden></div>
+        <p class="auth-portal muted">🏢 公司官网 · 账号各自独立，挑好岗位投递时按需登录，无需提前配置</p>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="proof-lightbox" class="proof-lightbox" aria-labelledby="proof-title">
+    <div class="proof-sheet">
+      <header class="panel-header">
+        <h2 id="proof-title">投递证明</h2>
+        <button type="button" class="icon-button" id="proof-close" aria-label="关闭投递证明" autofocus>×</button>
+      </header>
+      <div id="proof-content"></div>
+    </div>
+  </dialog>
+  <svg id="tour-overlay" class="tour-overlay" aria-hidden="true" hidden>
+    <path id="tour-scrim" class="tour-scrim" fill-rule="evenodd"></path>
+    <rect id="tour-ring-glow" class="tour-ring-glow" rx="12"></rect>
+    <rect id="tour-ring" class="tour-ring" rx="12"></rect>
+  </svg>
+  <section id="tour-card" class="tour-card card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body" tabindex="-1" hidden>
+    <header class="panel-header">
+      <span id="tour-step" class="badge mint"></span>
+      <button type="button" class="icon-button" id="tour-close" aria-label="关闭新手引导">×</button>
+    </header>
+    <h2 id="tour-title"></h2>
+    <p id="tour-body"></p>
+    <div id="tour-dots" class="tour-dots" role="group" aria-label="跳到引导步骤"></div>
+    <footer class="actions tour-actions">
+      <button type="button" class="button quiet" id="tour-skip">跳过</button>
+      <button type="button" class="button" id="tour-prev">上一步</button>
+      <button type="button" class="button primary" id="tour-next">下一步</button>
+    </footer>
+  </section>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>

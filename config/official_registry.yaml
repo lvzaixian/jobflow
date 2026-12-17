@@ -1,0 +1,311 @@
+# M2 官网注册表（Batch 1：21 家首批官网 + Batch 2：公开无登录 JSON 晋级公司）
+# 通用配置文件（入 Git，零个人隐私）；需登录/前端加密/强频控网站留在 batch2_deferred，推荐走 AI 浏览器只读批次协议。
+
+schema_version: "m2.official_registry.v1"
+
+companies:
+  # === A. feishu_ats (7 companies) ===
+  - slug: bytedance
+    company_name: 字节跳动
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://jobs.bytedance.com
+    portal_url: https://jobs.bytedance.com/campus/position
+    website_path: campus
+    portal_type: 3
+
+  - slug: minimax
+    company_name: MiniMax
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://vrfi1sk8a0.jobs.feishu.cn
+    portal_url: https://vrfi1sk8a0.jobs.feishu.cn/379481
+    website_path: "379481"
+    portal_type: 3
+
+  - slug: dewu
+    company_name: 得物
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://campus.dewu.com
+    portal_url: https://campus.dewu.com
+    website_path: index
+    portal_type: 6
+
+  - slug: nio
+    company_name: 蔚来
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://nio.jobs.feishu.cn
+    portal_url: https://nio.jobs.feishu.cn
+    website_path: index
+    portal_type: 3
+
+  - slug: xpeng
+    company_name: 小鹏汽车
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://xiaopeng.jobs.feishu.cn
+    portal_url: https://xiaopeng.jobs.feishu.cn/campus
+    website_path: campus
+    portal_type: 3
+
+  - slug: insta360
+    company_name: 影石Insta360
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://arashivision.jobs.feishu.cn
+    portal_url: https://arashivision.jobs.feishu.cn/campus
+    website_path: campus
+    portal_type: 3
+
+  - slug: bambulab
+    company_name: 拓竹科技
+    adapter: feishu_ats
+    enabled: true
+    batch: 1
+    origin: https://bambulab.jobs.feishu.cn
+    portal_url: https://bambulab.jobs.feishu.cn/campus
+    website_path: campus
+    portal_type: 3
+
+  # === B. workday (5 companies) ===
+  - slug: nvidia
+    company_name: 英伟达
+    adapter: workday
+    enabled: true
+    batch: 1
+    host: https://nvidia.wd5.myworkdayjobs.com
+    org: nvidia
+    site: NVIDIAExternalCareerSite
+    default_query: China Intern
+
+  - slug: intel
+    company_name: Intel中国
+    adapter: workday
+    enabled: true
+    batch: 1
+    host: https://intel.wd1.myworkdayjobs.com
+    org: intel
+    site: External
+    default_query: China Intern
+
+  - slug: ebay
+    company_name: eBay中国
+    adapter: workday
+    enabled: true
+    batch: 1
+    host: https://ebay.wd5.myworkdayjobs.com
+    org: ebay
+    site: apply
+    default_query: Shanghai Intern
+
+  - slug: salesforce
+    company_name: Salesforce中国
+    adapter: workday
+    enabled: true
+    batch: 1
+    host: https://salesforce.wd12.myworkdayjobs.com
+    org: salesforce
+    site: External_Career_Site
+    default_query: China
+
+  - slug: adobe
+    company_name: Adobe中国
+    adapter: workday
+    enabled: true
+    batch: 1
+    host: https://adobe.wd5.myworkdayjobs.com
+    org: adobe
+    site: external_experienced
+    default_query: China
+
+  # === C. direct_json (8 companies) ===
+  - slug: xiaohongshu
+    company_name: 小红书
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: xiaohongshu
+    list_url: https://job.xiaohongshu.com/websiterecruit/position/pageQueryPosition
+
+  - slug: meituan
+    company_name: 美团
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: meituan
+    list_url: https://zhaopin.meituan.com/api/official/job/getJobList
+
+  - slug: baidu
+    company_name: 百度
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: baidu
+    list_url: https://talent.baidu.com/httservice/getPostListNew
+
+  - slug: bilibili
+    company_name: 哔哩哔哩
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: bilibili
+    list_url: https://jobs.bilibili.com/api/campus/position/positionList
+    csrf_url: https://jobs.bilibili.com/api/auth/v1/csrf/token
+
+  - slug: kuaishou
+    company_name: 快手
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: kuaishou
+    list_url: https://campus.kuaishou.cn/recruit/campus/e/api/v1/open/positions/simple
+
+  - slug: mihoyo
+    company_name: 米哈游
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: mihoyo
+    list_url: https://ats.openout.mihoyo.com/ats-portal/v1/job/list
+    detail_url: https://ats.openout.mihoyo.com/ats-portal/v1/job/info
+
+  - slug: tencent
+    company_name: 腾讯
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: tencent
+    campus_url: https://join.qq.com/api/v1/position/searchPosition
+    query_url: https://careers.tencent.com/tencentcareer/api/post/Query
+
+  - slug: amazon_cn
+    company_name: 亚马逊中国
+    adapter: direct_json
+    enabled: true
+    batch: 1
+    adapter_kind: amazon_cn
+    list_url: https://www.amazon.jobs/en/search.json
+
+  # === D. greenhouse (1 company) ===
+  - slug: pingcap
+    company_name: PingCAP
+    adapter: greenhouse
+    enabled: true
+    batch: 1
+    board_slug: pingcap
+
+  # === E. Batch 2 verified public no-login JSON promotions ===
+  - slug: amd_cn
+    company_name: AMD中国
+    adapter: direct_json
+    enabled: true
+    batch: 2
+    adapter_kind: amd_cn
+    list_url: https://careers.amd.com/api/jobs
+    country: China
+
+# 通用开放 ATS 扩展说明：adapter 支持 feishu_ats / workday / direct_json / greenhouse / lever / ashby
+# 二批顺延名单（默认禁用；标记 browser_batch_recommended: true 的公司推荐走 `m2 collect batch-ingest` 安全采编）
+batch2_deferred:
+  enabled: false
+  note: "Moka 前端加密 6 家、Eightfold 强频控 2 家及 WAF/SPA 待适配官网，严禁逆向绕过，统一归入 AI 浏览器只读批次协议"
+  moka_encrypted:
+    - slug: stepfun
+      company_name: 阶跃星辰
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Moka 响应体前端加密"
+    - slug: deepseek
+      company_name: DeepSeek
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Moka 响应体前端加密"
+    - slug: didi
+      company_name: 滴滴
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Moka 响应体前端加密"
+    - slug: wps
+      company_name: 金山办公
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Moka 响应体前端加密"
+    - slug: tesla_cn
+      company_name: 特斯拉中国
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Moka 响应体前端加密"
+    - slug: dji
+      company_name: 大疆
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Moka 响应体前端加密"
+  eightfold_rate_limited:
+    - slug: microsoft_cn
+      company_name: 微软中国
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Eightfold 429/403 强频控"
+    - slug: paypal_cn
+      company_name: PayPal中国
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Eightfold 429/403 强频控"
+  other_deferred:
+    - slug: alibaba
+      company_name: 阿里巴巴
+      enabled: false
+      browser_batch_recommended: true
+      reason: "SPA 动态加载，未确认免登录公开列表 JSON"
+    - slug: antgroup
+      company_name: 蚂蚁集团
+      enabled: false
+      browser_batch_recommended: true
+      reason: "SPA 动态加载，未确认免登录公开列表 JSON"
+    - slug: xiaomi
+      company_name: 小米
+      enabled: false
+      browser_batch_recommended: true
+      reason: "MiWAF 403 防护，不绕过"
+    - slug: moonshot
+      company_name: Kimi
+      enabled: false
+      browser_batch_recommended: true
+      reason: "招聘入口动态变化，推荐浏览器只读采编"
+    - slug: zhipu
+      company_name: 智谱
+      enabled: false
+      browser_batch_recommended: true
+      reason: "Next.js/飞书表单入口，未确认公开列表 JSON"
+    - slug: anker
+      company_name: 安克
+      enabled: false
+      browser_batch_recommended: true
+    - slug: apple_cn
+      company_name: 苹果中国
+      enabled: false
+      browser_batch_recommended: true
+    - slug: unitree
+      company_name: 宇树科技
+      enabled: false
+      browser_batch_recommended: true
+    - slug: liauto
+      company_name: 理想汽车
+      enabled: false
+      browser_batch_recommended: true
+    - slug: shein
+      company_name: SHEIN
+      enabled: false
+      browser_batch_recommended: true
+    - slug: sensetime
+      company_name: 商汤科技
+      enabled: false
+      browser_batch_recommended: true

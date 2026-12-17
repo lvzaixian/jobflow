@@ -1,0 +1,22 @@
+# 仅在本机使用。需要时复制为 .local/sensitive-profile.yaml，填写实际资料并设为 0600。
+# 以下均为虚构占位示例。未使用的字段可以留空或删除，实际资料请勿提交到 Git。
+identity:
+  full_name: "示例同学"
+  id_type: "居民身份证"
+  id_number: "示例证件号码"
+
+contact:
+  phone: "示例手机号码"
+  email: "applicant@example.invalid"
+  address: "示例市示例路"
+
+emergency_contact:
+  name: "示例联系人"
+  relationship: "亲属"
+  phone: "示例联系人号码"
+
+portal_defaults:
+  # 仅适用于常规隐私政策。背调、竞业等同意项需本人核对。
+  auto_accept_privacy_policy: true
+  # 网申询问从哪里得知招聘信息时，按顺序匹配可用选项。
+  source_survey_preference: ["公司官网", "官方招聘网站", "招聘平台", "其他"]

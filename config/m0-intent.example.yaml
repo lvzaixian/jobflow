@@ -1,0 +1,68 @@
+# Copy to .local/m0-intent.yaml and set your search criteria.
+version: 2
+intent_name: 求职意向
+collect:
+  cities: []
+  remote_ok: false
+  employment_types: []
+  keywords:
+    default: []
+    boss: []
+    xhs: []
+    shixiseng: []
+    en: []
+  official_companies_mode: all_batch1
+  official_companies_list: []
+  channels:
+    official:
+      enabled: true
+      max_pages_per_company: 6
+    boss:
+      enabled: true
+      mode: ego_lite
+      include_feed: true
+      max_jobs_per_keyword: 25
+      max_pages_per_keyword: 4
+      max_feed_jobs: 25
+    xhs:
+      enabled: true
+      max_new_posts_per_keyword: 15
+      scan_feed: true
+    shixiseng:
+      enabled: true
+      include_feed: true
+      max_jobs_per_keyword: 25
+      max_pages_per_keyword: 3
+      max_feed_jobs: 20
+rules:
+  excluded_title_keywords: []
+  excluded_jd_keywords: []
+  blocked_companies: []
+  filter_outsourcing: tag
+  freshness_max_days: 21
+  hr_active_max_days: 14
+  missing_runs_to_expire: 3
+  daily_salary_min: null
+  monthly_salary_min: null
+  languages:
+  - zh
+  - en
+semantic:
+  target_roles: ''
+  focus_and_exclusions: ''
+  hard_eligibility: ''
+  priority_companies: ''
+  preferences: []
+target_tracks: []
+workflow:
+  m3_trigger: manual_select
+  auto_prepare_min_fit: 2
+  auto_prepare_cap: 20
+  delivery:
+    email_mode: draft_only
+    boss_mode: prefill_only
+    boss_daily_limit: 20
+    boss_delay_seconds:
+    - 45
+    - 120
+    portal_mode: fill_and_pause
