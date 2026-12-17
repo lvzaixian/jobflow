@@ -1,11 +1,11 @@
-# JobFlow V3.2 系统架构与实施规格
+# JobFlow 系统架构与规格
 
-V3 保留单一 Python 包、六表 SQLite 本地库与四路寻岗，配套六项轻量技能、脱离式工作台、聚光灯漫游和三路投递证明。本文描述 V3.2 契约，当前检出版本的命令兼容性见 [运行指引](run-local.md)。旧规格见 [归档](archive/)。
+JobFlow 由单一 Python 包、六表 SQLite 本地库与本地 Web 工作台组成。通用 AI 助手通过六项 Skill 和 CLI 驱动四路寻岗、材料准备与三路投递。安装及运行命令见[本地运行指引](run-local.md)。
 
 ## 1. 设计总原则
 
 1. **自动化 > 所谓“智能”**：把 AI 精力集中在最有价值的 M2 语义初筛和 M3 按岗定制材料，不再堆砌易碎的消息抓取或低频分析面板。
-2. **Agent 即后端引擎，看板即审阅视图**：Codex 与 Antigravity 通过 `skills/` 与平铺 CLI 驱动全流程；本地看板固定监听 `http://127.0.0.1:8787`，免跳转直开，仅做同源 CSRF 防护。
+2. **Agent 即后端引擎，看板即审阅视图**：本地 AI 助手通过 `skills/` 与平铺 CLI 驱动全流程；本地看板固定监听 `http://127.0.0.1:8787`，免跳转直开，仅做同源 CSRF 防护。
 3. **单一事实库与硬不变量**：真实岗位和投递状态集中在 `.local/jobflow.db`；凡标记为 `status = 'applied'` 的岗位，后续任意一轮 M2 更新、跨渠道去重或过期扫描均不得重置其状态，永久隔离在「已投」。
 4. **审阅全部聚合在看板，发车走两级人工确认闸门**：全部渠道（邮件 / BOSS / 官网）在一屏内集中看高清简历并改稿通过，发车前打印最终核对表经用户确认后再按渠道风险分级执行。
 
@@ -38,13 +38,7 @@ V3 保留单一 Python 包、六表 SQLite 本地库与四路寻岗，配套六�
 
 自带 PDF（BYO-PDF）允许把已有单页 PDF 登记到岗位材料，在「材料与审阅」预览并通过相同的审阅闸门。用模板定制时仍可生成精确 A4 单页 PDF 与 300dpi PNG。
 
-生命周期命令为 `web start|stop|status|open|ensure`，安装入口为 `python3 bootstrap.py --init --start`。工作台只读显示敏感库配置计数。
-
-### 主动授权与接管
-
-- `.venv/bin/python -m jobflow auth status [--live] [--json]` 汇总 `ego-browser`、BOSS直聘、小红书、实习僧、官网会话、发件邮箱连通状态和自动预填信息。
-- `.venv/bin/python -m jobflow auth browser <boss|xhs|shixiseng|portal|all> [--portal-url URL]` 由 Agent 准备准确的登录页并 `handOff()`，交给本人 1–3 步扫码或验证码操作。本人回复「好了」后，`.venv/bin/python -m jobflow auth browser <platform> --resume` 执行 `takeOverTaskSpace()`、实测 DOM 登录态，核验通过后解除 `auth_expired` 冷却。BOSS 接管还会核查并关闭「默认自动打招呼语」。Agent 随即续跑中断的 M2 扫岗、M3 预检或 M4 投递。`paused_risk` 与验证码须人工处理并遵守冷却。
-- 发件邮箱缺凭据时，`.venv/bin/python -m jobflow auth mail --open-guide` 用 `ego-browser` 打开 163/126/QQ 网页邮箱。工作台顶栏「连接与授权」预填姓名、邮箱、服务商，本人只粘贴 16 位授权码并点击「测试连接并保存」，也可用 `.venv/bin/python -m jobflow auth mail` 隐藏输入。授权码只在本地入口填写。后端以 `0600` 权限原子保存 `.local/mail.env`，并验证真实 SMTP + IMAP（含 163/126 RFC 2971 `ID` 握手）。验证通过后 Agent 续跑待处理邮件。自动发送沿用两级人工闸门，底层字段见 [常用口令与定时任务](prompts-and-schedule.md)。
+工作台只读显示敏感库配置计数。启动、连接检查和接管命令详见[本地运行指引](run-local.md)。
 
 ## 4. 五大模块闭环规格
 
@@ -72,7 +66,7 @@ V3 保留单一 Python 包、六表 SQLite 本地库与四路寻岗，配套六�
 - **高频低 Token 轻扫**使用 `.venv/bin/python -m jobflow m2 sweep --authorized-only --compact`，先扫一页自然推荐流，再按游标轮转最新查询，整页已知早停。定时任务读到 `needs_ai=no` 即结束。
 - **全量刷新**使用 `.venv/bin/python -m jobflow m2 refresh`，官网 HTTP 与浏览器渠道并行，含来源 48 小时 TTL 探活和延迟官网补采。基线完成后在一个宿主配置双频任务，定时全量加 `--authorized-only`，静默跳过未授权渠道。
 
-普通 JD 由 `jobflow/jd_format.py` 无损换行。小红书正文完整时跳过海报 OCR，正文与海报重叠达到 78% 时按规则去重，中等改写重叠可在同一次 `apply-eval` 中提交 `merged_jd`。小红书 JD 使用确定性的 `clean_xhs_jd()` 清理 `[图片文字N]`、`【海报...】` 和「未注明」等 OCR 噪声，去掉重复与模板块，把独有薪资、邮箱和岗位要求融入可读正文。历史库已通过 `db clean-jds` 回填，原文保留在 `sources.raw_jd`。
+普通 JD 由 `jobflow/jd_format.py` 无损换行。小红书正文完整时跳过海报 OCR，正文与海报重叠达到 78% 时按规则去重，中等改写重叠可在同一次 `apply-eval` 中提交 `merged_jd`。小红书 JD 使用确定性的 `clean_xhs_jd()` 清理 `[图片文字N]`、`【海报...】` 和「未注明」等 OCR 噪声，去掉重复与模板块，把独有薪资、邮箱和岗位要求融入可读正文。原文保留在 `sources.raw_jd`。
 
 ### M3：定制材料引擎与一屏集中审阅（`jobflow/m3/` + `jobflow/web/`）
 
@@ -93,11 +87,11 @@ V3 保留单一 Python 包、六表 SQLite 本地库与四路寻岗，配套六�
 
 三路证明在「投递与记录」查看。邮件结构化回执仅存 `applications.proofs_json`，包括 Message-ID、附件名、体积、SHA-256、同步后可得的 IMAP 文件夹名和 APPENDUID。BOSS 消息持久核实后截图。官网停页截图先暂存，用户手动提交后 `m4 mark-applied <oid> --channel portal --capture-page` 可补确认页并入账。截图在 `.local/proofs/`（目录 `0700`、图片 `0600`、Git 忽略），文件服务按证明 ID 寻址、限定图片及路径并禁缓存。截图失败不撤销已证实的提交或发送。
 
-六项技能入口见 [README](../README.md#跟助手这样说)。M1、M0 分别管理事实与搜索意向，M2 产出候选岗位，M3 准备草稿、按需复核，M4 仅执行已审且经当次确认的批次。Offer 由本人操作。
+Skill 路由与两级人工确认操作见[协作规范](../AGENTS.md)。
 
 ## 5. 六个可靠性边界
 
-| 边界 | V3 不变量 |
+| 边界 | 实现约束 |
 | --- | --- |
 | 本地服务 | 脱离式本机守护以健康接口核验进程，意向损坏时降级并展示错误，授权网络 I/O 在写锁外。 |
 | SQLite | `busy_timeout=15000`，WAL 与 `BEGIN IMMEDIATE` 有界重试，读路径零业务写。v2→v3 在线热备，迁移事务内新增两个 JSON 列并更新 schema 元数据，仍为六张表。配置和运行状态文件原子写。 |

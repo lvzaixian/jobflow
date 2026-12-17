@@ -1,10 +1,8 @@
-# JobFlow V3.2 本地运行与迁移
+# JobFlow 本地运行指引
 
 ## 1. 首次部署与环境自检
 
-JobFlow 需要能读写本地项目文件并执行 CLI 的本地 AI 助手（WorkBuddy、Antigravity、Claude Code、Codex 或 Cursor）。网页版 ChatGPT、Kimi 和 DeepSeek 无法直接读取本机文件或执行 JobFlow 命令。
-
-在项目根目录，macOS/Linux 使用 `.venv/bin/python -m jobflow`，Windows PowerShell 使用 `.venv\Scripts\python.exe -m jobflow`。 首次部署需要 Python 3.9.6+。把项目文件夹交给本地助手打开，或在项目根目录执行下列命令。
+在项目根目录，macOS/Linux 使用 `.venv/bin/python -m jobflow`，Windows PowerShell 使用 `.venv\Scripts\python.exe -m jobflow`。首次部署需要 Python 3.9.6+。把项目文件夹交给本地助手打开，或在项目根目录执行下列命令。
 
 | 操作 | macOS / Linux | Windows PowerShell |
 | --- | --- | --- |
@@ -15,9 +13,9 @@ JobFlow 需要能读写本地项目文件并执行 CLI 的本地 AI 助手（Wor
 
 浏览器打开命令输出的本地地址即可体验。默认端口为 `8787`，正式工作台已运行时可用 `--demo --port 8788` 另开演示。演示库位于 `.venv/jobflow-demo/jobflow-demo.db`。初始化把六项技能投影至 `.workbuddy/skills/`、`.agents/skills/` 和 `.claude/skills/`。支持软链时链接原文，其他情况使用带管理标记的副本。宿主也可按 [AGENTS.md](../AGENTS.md) 读取技能原文。
 
-仍在使用旧版 `.local/m2/jobs.db` 与 `.local/m2/profile.yaml` 时运行 `.venv/bin/python -m jobflow migrate`，先备份到 `.local/backups/`。统一库从 schema 2 升到 3 时在迁移前自动做 SQLite 在线备份。
+## 2. 工作台生命周期与可选组件
 
-## 2. 工作台生命周期
+以下子命令在 Windows PowerShell 中使用 `.venv\Scripts\python.exe -m jobflow` 前缀。
 
 ```bash
 .venv/bin/python -m jobflow web start
@@ -34,7 +32,7 @@ JobFlow 需要能读写本地项目文件并执行 CLI 的本地 AI 助手（Wor
 .venv/bin/python -m jobflow web open --demo
 ```
 
-演示使用独立合成库与合成资料。七列可折叠流程图连起个人资料、求职意向、岗位、材料审阅及投递记录。V3.2 配套界面在首次空库或首次演示时提供 9 步全景聚光灯新手引导，先介绍工作原理和分工，再走各环节。顶栏「🧭 新手引导」可重看。参考说法在折叠抽屉里，展开后可点「复制发给助手」。引导和抽屉以检出版本的工作台界面为准。
+首次进入演示或空库时，工作台会显示新手引导，之后可从顶栏重看。
 
 ### 安装浏览器组件 ego-browser
 
@@ -49,8 +47,16 @@ BOSS、小红书、实习僧采集与浏览器官网采集、预检及填表需�
 ### 自带 PDF 快速上手（BYO-PDF）
 
 1. 准备一份可打开、无密码的单页简历 PDF。在工作台把首个岗位标为「想投」。
-2. 告诉本地助手「用我指定的这份 PDF 给这个岗位准备材料」。助手将 PDF 的独立副本放在 `resume/outputs/<岗位版本>/resume.pdf`，通过 `m3 save-material <oid> --input <材料.json>` 登记绝对路径 `resume_pdf_path`、实际渠道 `channel_type` 和配套文案，设为 `draft`。用新的版本目录保存改稿。
-3. 打开「材料与审阅」检查 PDF 和该渠道的文案，按常规流程审阅与确认投递。PDF 可直接预览，无需为它生成 PNG，也无需安装 TeX Live 或 Poppler。
+2. 让助手查出岗位 ID（`m3 list-queued --json`），用以下命令附加你指定的文件。
+
+   ```bash
+   .venv/bin/python -m jobflow m3 attach-resume <oid> --pdf <path>
+   ```
+
+   Windows PowerShell 使用 `.venv\Scripts\python.exe -m jobflow` 前缀。把占位符换成实际岗位 ID 和 PDF 路径，含空格的路径加引号。命令校验单页、归档副本并关联到材料草稿。可加 `--check-ats` 检查 PDF 是否有可提取文本。
+3. 让助手补齐渠道文案及必要附件，再到「材料与审阅」检查。PDF 可直接预览，无需为它生成 PNG，也无需安装 TeX Live 或 Poppler。
+
+需要 LaTeX 自动排版时，按[简历引擎的系统依赖](../resume/README.md#依赖与验收)准备 TeX Live、latexmk 和 Poppler，再运行体检。
 
 ### 连接与授权
 
@@ -77,15 +83,18 @@ BOSS、小红书、实习僧采集与浏览器官网采集、预检及填表需�
 
 ## 4. 开发验证
 
-```bash
-.venv/bin/pytest tests/ -v
-make -C resume test
-```
+测试入口见[参与开发](../CONTRIBUTING.md)。
 
-### 本地备份与缓存清理
+## 5. 本地维护
+
+### 备份与缓存清理
 
 在项目根目录运行 `.venv/bin/python -m jobflow data backup --output <archive.zip>`。归档包含 SQLite 一致性快照、当前 M0、`profile.md` 和 `m1/`，总输入上限为 256 MiB。它排除邮箱配置、敏感配置、对话归档、运行缓存和简历输出目录。恢复时先解压到一个空目录，再用 `--db <恢复目录>/.local/jobflow.db --m0 <恢复目录>/.local/m0-intent.yaml` 验证快照。库中指向独立简历与证明文件的引用仍指向原路径。
 
 用 `.venv/bin/python -m jobflow data prune --older-than-days 30 --dry-run` 核对候选项。去掉 `--dry-run` 才会删除，范围限于数据库所在目录内 `xhs_posters/` 的海报缓存以及 `tmp/` 中的 `.tmp`、`.part` 文件。命令会保留数据库引用的文件，并在自动投递进行中或结果待核对时保留缓存。
 
 可在 M0 的 `workflow.delivery.company_active_application_cap` 设置同公司在途投递提示阈值。发车表把本批与已投在途数量相加，超过你配置的阈值时显示提示。用 `m4 plan --channel email --mode auto_send` 核对邮件批次，再执行 `m4 apply-email --mode auto_send --confirm`。如果计划使用了 `--ids` 或 Gmail CLI 的 `--provider gmail`，执行时使用相同参数。材料、目标地址、渠道或附件变更后需要重新生成核对表。
+
+### 旧库迁移
+
+仍在使用旧版 `.local/m2/jobs.db` 与 `.local/m2/profile.yaml` 时运行 `.venv/bin/python -m jobflow migrate`，先备份到 `.local/backups/`。统一库从 schema 2 升到 3 时在迁移前自动做 SQLite 在线备份。

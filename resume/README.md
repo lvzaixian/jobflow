@@ -13,7 +13,7 @@ make -C resume test
 
 ## 已有 PDF（BYO-PDF）
 
-已有单页 PDF 可直接用作岗位材料。请先阅读 [自带 PDF 快速上手](../docs/run-local.md#自带-pdf-快速上手-byo-pdf)。从 `resume/outputs/` 登记 PDF 后，在工作台「材料与审阅」核对文件和文案。这条路径无需安装 TeX Live 或 Poppler。
+已有单页 PDF 可直接用作岗位材料。请先阅读 [自带 PDF 快速上手](../docs/run-local.md#自带-pdf-快速上手-byo-pdf)。用运行指引中的命令附加 PDF 后，在工作台「材料与审阅」核对文件和文案。这条路径无需安装 TeX Live 或 Poppler。
 
 ## 内容与输出
 
