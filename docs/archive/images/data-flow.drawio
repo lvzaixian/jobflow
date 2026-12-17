@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="求职系统数据流" id="local-job-flow">
+    <mxGraphModel dx="1120" dy="1170" grid="1" gridSize="10" guides="1" page="1" pageScale="1" pageWidth="1120" pageHeight="1170" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="page-background" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=none;locked=1;connectable=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1120" height="1156" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="求职系统的数据流" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=37;fontColor=#112F48;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="21" width="630" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="version" value="本地运行版　 /　 2026.12.13" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontColor=#435C70;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="710" y="33" width="380" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="intent" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;M0　求职意向&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;目标、硬条件与偏好&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F5F7F9;strokeColor=#D3DEE7;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="30" y="124" width="260" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="sources" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;招聘来源&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;企业官网、BOSS&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;其他渠道按批次导入&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F5F7F9;strokeColor=#D3DEE7;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="830" y="113" width="260" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="pool" value="&lt;font style=&quot;font-size:27px;font-weight:bold;line-height:1.5&quot;&gt;M2　岗位库  ·  jobs.db&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;采集详情、去重、按规则排序&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;AI 相关性评估按需执行&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;&lt;font color=&quot;#9C440A&quot;&gt;缺正文的线索单列，不评分&lt;/font&gt;&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F0F5FC;strokeColor=#A5BDDD;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="365" y="92" width="390" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="conditions" edge="1" parent="1" source="intent" target="pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="collect" edge="1" parent="1" source="sources" target="pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hub" value="&lt;font style=&quot;font-size:27px;font-weight:bold;line-height:1.5&quot;&gt;Hub　进度库  ·  state.db&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#DEEFF5&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;岗位快照、想投清单与进度&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#DEEFF5&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;关联事实、材料版本和申请&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#FFFFFF;align=center;verticalAlign=middle;fillColor=#103B54;strokeColor=#103B54;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="365" y="351" width="390" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshots" edge="1" parent="1" source="pool" target="hub" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.3;exitY=1;entryX=0.3;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=3.5;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="decision" edge="1" parent="1" source="hub" target="pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.7;exitY=0;entryX=0.7;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#006C64;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot-label" value="同步岗位快照" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#1758A5;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="260" y="285" width="206" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="decision-label" value="写回「想投」与取消决定" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#006C64;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="653" y="285" width="280" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;Agent 对话&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#225F5D&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;带意向检索、筛选&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#225F5D&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;读想投清单、按岗写作&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#006C64;align=center;verticalAlign=middle;fillColor=#EAF8F5;strokeColor=#A3D7CB;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="30" y="359" width="260" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="board" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;本地工作台&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#225F5D&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;挑候选、批量标想投&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#225F5D&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;审材料、看回复与进度&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#006C64;align=center;verticalAlign=middle;fillColor=#EAF8F5;strokeColor=#A3D7CB;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="830" y="359" width="260" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="command" edge="1" parent="1" source="agent" target="hub" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#006C64;endArrow=block;endFill=1;startArrow=block;startFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="view" edge="1" parent="1" source="hub" target="board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#006C64;endArrow=block;endFill=1;startArrow=block;startFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="facts" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;M1　个人资料&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;简历、项目与自述&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;按授权用途选用事实&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F5F7F9;strokeColor=#D3DEE7;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="30" y="568" width="260" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="material" value="&lt;font style=&quot;font-size:27px;font-weight:bold;line-height:1.5&quot;&gt;M3　按岗准备材料&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;逐项比对岗位要求与个人事实&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;生成开场白、邮件或岗位版简历&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F0F5FC;strokeColor=#A5BDDD;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="365" y="564" width="390" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="files" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;简历文件&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;PDF 成品与 PNG 预览&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F5F7F9;strokeColor=#D3DEE7;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="830" y="578" width="260" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="basis" edge="1" parent="1" source="hub" target="material" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=3.5;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="basis-label" value="清单、原文与投递要求" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontColor=#1758A5;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="576" y="505" width="210" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="evidence" edge="1" parent="1" source="facts" target="material" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="render" edge="1" parent="1" source="material" target="files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#435C70;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inbox" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;招聘方回复&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;授权同步 163 和 BOSS&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;归属不明时由你核对&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F5F7F9;strokeColor=#D3DEE7;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="30" y="789" width="260" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="application" value="&lt;font style=&quot;font-size:27px;font-weight:bold;line-height:1.5&quot;&gt;M4　投递与跟进&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;核对草稿、附件与网申预填&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#435C70&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;分开记录开聊、发简历和投递&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#112F48;align=center;verticalAlign=middle;fillColor=#F0F5FC;strokeColor=#A5BDDD;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="365" y="780" width="390" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="send" value="&lt;font style=&quot;font-size:24px;font-weight:bold;line-height:1.5&quot;&gt;本人操作&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#814513&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;核对对象、稿件和附件&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#814513&quot; style=&quot;font-size:20px;line-height:1.4&quot;&gt;在平台发送或提交&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#9C440A;align=center;verticalAlign=middle;fillColor=#FFF4E7;strokeColor=#E9BB89;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="830" y="789" width="260" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="review" edge="1" parent="1" source="material" target="application" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.3;exitY=1;entryX=0.3;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=3.5;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="request" edge="1" parent="1" source="application" target="material" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.7;exitY=0;entryX=0.7;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#006C64;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="review-label" value="材料与附件版本" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#1758A5;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="266" y="716" width="200" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="request-label" value="BOSS 索要简历后备稿" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#006C64;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="653" y="716" width="298" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="reply" edge="1" parent="1" source="inbox" target="application" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#006C64;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="outgoing" edge="1" parent="1" source="application" target="send" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.32;entryX=0;entryY=0.29545;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#9C440A;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="confirmed" edge="1" parent="1" source="send" target="application" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.705;entryX=1;entryY=0.68;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=2.4;strokeColor=#006C64;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="outgoing-label" value="交接" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#9C440A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="762" y="787" width="60" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="confirmed-label" value="确认" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#006C64;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="762" y="889" width="60" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="interview" value="&lt;font style=&quot;font-size:27px;font-weight:bold;line-height:1.5&quot;&gt;M5　面试与选择&lt;/font&gt;&lt;br/&gt;&lt;font color=&quot;#235B58&quot; style=&quot;font-size:21px;line-height:1.4&quot;&gt;面试准备、逐题练习、面后复盘与 Offer 对比&lt;/font&gt;" style="rounded=1;absoluteArcSize=1;arcSize=22;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#006C64;align=center;verticalAlign=middle;fillColor=#E8F7F4;strokeColor=#86CABB;strokeWidth=1.7;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="272" y="1015" width="576" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="context" edge="1" parent="1" source="application" target="interview" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeWidth=3.5;strokeColor=#1758A5;endArrow=block;endFill=1;endSize=9;startSize=9;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="context-label" value="面邀、岗位原文和实际用稿（如有）" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=19;fontColor=#1758A5;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="578" y="953" width="369" height="36" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

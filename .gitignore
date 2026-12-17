@@ -6,13 +6,17 @@ credentials/
 .env
 .env.*
 !.env.example
+backup.env
 *storage-state*.json
 *storageState*.json
 *.pem
 *.key
+*.pfx
 *.sqlite
 *.sqlite3
 *.sqlite-*
+*.sqlite3-wal
+*.sqlite3-shm
 *.db
 *.db-*
 
@@ -26,3 +30,11 @@ __pycache__/
 dist/
 build/
 coverage/
+.coverage
+
+.pytest_cache/
+.ruff_cache/
+.workbuddy/
+.agents/skills/
+.claude/skills/
+求职参考/
