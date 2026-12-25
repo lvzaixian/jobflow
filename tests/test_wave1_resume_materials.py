@@ -1,4 +1,5 @@
 from datetime import date
+import os
 
 import pytest
 from pypdf import PdfWriter
@@ -139,3 +140,19 @@ def test_concurrent_import_with_same_short_oid_publishes_two_bundles(tmp_path):
         ))
     assert len(set(versions)) == 2
     assert all(path.read_bytes() == document.read_bytes() for path in versions)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX dir_fd semantics")
+def test_attachment_reader_accepts_repo_path_where_os_open_is_wrapper(tmp_path, monkeypatch):
+    import posix
+    from jobflow.m3 import materials
+
+    if getattr(posix, "open", None) not in os.supports_dir_fd:
+        pytest.skip("platform lacks dir_fd support")
+    monkeypatch.setattr(os, "open", lambda *args, **kwargs: posix.open(*args, **kwargs))
+    assert os.open not in os.supports_dir_fd
+    source = write_pdf(tmp_path.resolve() / "resume.pdf")
+    with materials.open_attachment(source, reject_links=True) as (resolved, handle, size):
+        assert resolved == source.resolve()
+        assert size == source.stat().st_size
+        assert handle.read(5) == b"%PDF-"

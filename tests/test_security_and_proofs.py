@@ -564,3 +564,43 @@ def test_httpx_missing_socksio_provides_install_hint(socks_proxy_environment, mo
     monkeypatch.setenv("NO_PROXY", "*")
     with _build_httpx_client(httpx.Headers()) as client:
         assert client._transport_for_url(httpx.URL("https://jobs.example.org")) is client._transport
+
+
+def _replace_os_open_with_wrapper(monkeypatch):
+    """Simulate hosts (e.g. sandbox shims) where os.open is a wrapper, not posix.open."""
+    import posix
+
+    if getattr(posix, "open", None) not in os.supports_dir_fd:
+        pytest.skip("platform lacks dir_fd support")
+
+    def wrapped(*args, **kwargs):
+        return posix.open(*args, **kwargs)
+
+    monkeypatch.setattr(os, "open", wrapped)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX dir_fd semantics")
+def test_dir_fd_detection_accepts_wrapped_os_open(monkeypatch):
+    _replace_os_open_with_wrapper(monkeypatch)
+    assert os.open not in os.supports_dir_fd
+    from jobflow.web import profile_overview
+
+    assert materials._supports_dir_fd_open() is True
+    assert profile_overview._supports_dir_fd_open() is True
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX dir_fd semantics")
+def test_confined_file_read_works_where_os_open_is_wrapper(tmp_path, monkeypatch):
+    _replace_os_open_with_wrapper(monkeypatch)
+    from jobflow.web import profile_overview
+
+    root = tmp_path.resolve() / "m1"
+    root.mkdir()
+    (root / "experience.md").write_text("# 经历\n", encoding="utf-8")
+    with profile_overview.open_confined_file(root, Path("experience.md")) as (source, info):
+        assert source.read().decode("utf-8") == "# 经历\n"
+        assert stat.S_ISREG(info.st_mode)
+    (root / "linked.md").symlink_to(root / "experience.md")
+    with pytest.raises((PermissionError, OSError)):
+        with profile_overview.open_confined_file(root, Path("linked.md")):
+            pass

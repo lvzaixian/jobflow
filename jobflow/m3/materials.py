@@ -14,6 +14,18 @@ from jobflow.delivery.email_delivery import validate_email_address
 from jobflow.models import default_channel_priority
 from jobflow.paths import LOCAL_DIR, M1_DIR, PROFILE_PATH, resolve_repo_path, safe_json_loads
 
+try:
+    import posix as _posix
+except ImportError:  # Windows
+    _posix = None
+
+
+def _supports_dir_fd_open():
+    # os.open 可能是包装函数，此时 os.supports_dir_fd 只登记 posix.open。
+    return os.open in os.supports_dir_fd or (
+        _posix is not None and getattr(_posix, "open", None) in os.supports_dir_fd
+    )
+
 
 CHANNEL_TYPES = ("email", "boss", "portal")
 SOURCE_PLATFORM_LABELS = {"official": "公司官网", "boss": "BOSS直聘", "xhs": "小红书", "shixiseng": "实习僧"}
@@ -241,7 +253,7 @@ def open_attachment(path: str | Path, *, reject_links: bool = False):
         if original.is_symlink() or (reject_links and any(p.is_symlink() for p in original.parents)):
             raise ValueError("附件文件不能是符号链接")
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-        if os.open in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW"):
+        if _supports_dir_fd_open() and hasattr(os, "O_NOFOLLOW"):
             directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
             # For BYO-PDF open the original path components, even if a link
             # appeared during path validation.

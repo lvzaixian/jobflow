@@ -35,6 +35,7 @@ coverage/
 .pytest_cache/
 .ruff_cache/
 .workbuddy/
+.workbuddy-ai/
 .agents/skills/
 .claude/skills/
 求职参考/

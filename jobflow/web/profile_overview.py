@@ -460,6 +460,19 @@ def m1_markdown_files(root):
     return sorted(files)
 
 
+try:
+    import posix as _posix
+except ImportError:  # Windows
+    _posix = None
+
+
+def _supports_dir_fd_open():
+    # os.open 可能是包装函数，此时 os.supports_dir_fd 只登记 posix.open。
+    return os.open in os.supports_dir_fd or (
+        _posix is not None and getattr(_posix, "open", None) in os.supports_dir_fd
+    )
+
+
 @contextmanager
 def open_confined_file(root, relative, *, private=False):
     """Walk from the trusted anchor without following links, then validate the open file."""
@@ -468,7 +481,7 @@ def open_confined_file(root, relative, *, private=False):
             or ".." in (*root.parts, *relative.parts)):
         raise PermissionError("Invalid local path")
     if (not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY")
-            or os.open not in os.supports_dir_fd):
+            or not _supports_dir_fd_open()):
         raise PermissionError("Safe local file access is unavailable")
     directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     with ExitStack() as stack:
